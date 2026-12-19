@@ -55,6 +55,51 @@ jobs:
           tag: ${{ github.ref }}
           overwrite: true
 
+  release-linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: olegtarasov/get-tag@v2.1.2
+        id: get_version
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update; sudo apt-get install pkg-config libx11-dev libasound2-dev libudev-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libwayland-dev
+
+      - name: Build
+        run: |
+          cargo build --release --target aarch64-unknown-linux-gnu
+
+      - name: Prepare package
+        run: |
+          mkdir linux
+          cp target/aarch64-unknown-linux-gnu/release/${{ env.name }} linux/
+          cp -r assets linux/
+
+      - name: Package as a zip
+        working-directory: ./linux
+        run: |
+          zip --recurse-paths ../${{ env.name }}.zip .
+
+      - name: Upload binaries to artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          path: ${{ env.name }}.zip
+          name: ${{ env.name }}-linux-arm64-${{ steps.get_version.outputs.tag }}
+          retention-days: 1
+
+      - name: Upload binaries to release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: ${{ env.name }}.zip
+          asset_name: ${{ env.name }}-linux-arm64-${{ steps.get_version.outputs.tag }}.zip
+          tag: ${{ github.ref }}
+          overwrite: true
+
   release-windows:
     runs-on: windows-latest
     steps:
