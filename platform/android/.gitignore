@@ -36,3 +36,4 @@ google-services.json
 *.hprof
 
 app/jniLibs/
+.settings/
