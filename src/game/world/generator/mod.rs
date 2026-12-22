@@ -3,7 +3,7 @@ use bevy::prelude::*;
 use crate::game::{
     GameState,
     world::{
-        ChunkCoord,
+        SurfaceChunkCoord,
         generator::{
             context::{GenerationContextHandle, init_generation_context},
             noise::init_noise,
@@ -20,7 +20,7 @@ pub mod noise;
 pub mod tasks;
 
 #[derive(Message)]
-pub struct ChunkGenerateRequest(pub ChunkCoord);
+pub struct ChunkGenerateRequest(pub SurfaceChunkCoord);
 
 pub struct GeneratorPlugin;
 

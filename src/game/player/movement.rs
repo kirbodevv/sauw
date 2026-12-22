@@ -8,6 +8,7 @@ use crate::{
         GameState,
         player::{
             CurrentPlayerChunk, Player,
+            planetary_position::PlanetaryPosition,
             sprite::{PlayerAnimation, PlayerState},
         },
         world::ChunkCoord,
@@ -22,7 +23,7 @@ pub struct PlayerInputState {
 pub fn player_movement(
     console_open: Option<Res<ConsoleOpen>>,
     mut query: Query<(&mut Velocity, &mut PlayerAnimation), With<Player>>,
-    player_input: ResMut<PlayerInputState>,
+    player_input: Res<PlayerInputState>,
 ) {
     if let Some(console_open) = console_open
         && console_open.open
@@ -66,6 +67,13 @@ pub fn player_movement(
     }
 }
 
+pub fn track_planetary_position(
+    player: Single<(&Transform, &mut PlanetaryPosition), With<Player>>,
+) {
+    let (transform, mut position) = player.into_inner();
+    position.update_from_local_chart(transform.translation.xy());
+}
+
 pub fn update_player_chunk(
     mut chunk: ResMut<CurrentPlayerChunk>,
     player_transform: Single<&Transform, With<Player>>,
@@ -80,7 +88,13 @@ impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             Update,
-            (player_movement, update_player_chunk).run_if(in_state(GameState::Gaming)),
+            (
+                player_movement,
+                track_planetary_position,
+                update_player_chunk,
+            )
+                .chain()
+                .run_if(in_state(GameState::Gaming)),
         )
         .insert_resource(PlayerInputState::default());
     }

@@ -8,6 +8,7 @@ use crate::game::{
 pub mod health;
 pub mod inventory;
 pub mod movement;
+pub mod planetary_position;
 pub mod spawn;
 pub mod sprite;
 

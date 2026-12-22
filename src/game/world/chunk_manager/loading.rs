@@ -1,6 +1,6 @@
 use super::{ChunkBlocksStore, ChunkLoadState, ChunkManager, PendingChunkSpawns, RequiredChunks};
 use crate::game::world::{
-    Chunk, ChunkCoord,
+    Chunk, ChunkCoord, SurfaceChunkCoord,
     config::WorldConfig,
     generator::ChunkGenerateRequest,
     render::chunk_spawner::{DespawnChunk, SpawnChunk},
@@ -21,12 +21,9 @@ pub(super) fn spawn_required_chunks(
             return false;
         }
 
-        if *state == ChunkLoadState::Generating
-            && let Some(blocks) = store.get(coord)
-        {
+        if *state == ChunkLoadState::Generating && store.chart_source(*coord).is_some() {
             s_writer.write(SpawnChunk {
                 chunk_coord: *coord,
-                blocks: *blocks,
             });
             *state = ChunkLoadState::AwaitingSpawn;
         }
@@ -45,14 +42,16 @@ pub(super) fn spawn_required_chunks(
             continue;
         }
 
-        if let Some(blocks) = store.get(coord) {
+        if store.chart_source(*coord).is_some() {
             s_writer.write(SpawnChunk {
                 chunk_coord: *coord,
-                blocks: *blocks,
             });
             pending.state.insert(*coord, ChunkLoadState::AwaitingSpawn);
         } else {
-            g_writer.write(ChunkGenerateRequest(*coord));
+            let (surface_coord, _) = SurfaceChunkCoord::from_chart_chunk(*coord);
+            if pending.generating.insert(surface_coord) {
+                g_writer.write(ChunkGenerateRequest(surface_coord));
+            }
             pending.state.insert(*coord, ChunkLoadState::Generating);
         }
 

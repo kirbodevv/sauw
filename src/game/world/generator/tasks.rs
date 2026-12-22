@@ -9,18 +9,18 @@ use bevy::{
 };
 
 use crate::game::world::{
-    ChunkBlocks, ChunkCoord,
-    chunk_manager::ChunkBlocksStore,
+    ChunkBlocks, SurfaceChunkCoord,
+    chunk_manager::{ChunkBlocksStore, PendingChunkSpawns},
     generator::{ChunkGenerateRequest, chunk::generate_chunk, context::GenerationContextHandle},
 };
 
 #[derive(Resource, Default)]
 pub struct ChunkGenerationTasks {
-    tasks: Vec<Task<(ChunkCoord, ChunkBlocks)>>,
+    tasks: Vec<Task<(SurfaceChunkCoord, ChunkBlocks)>>,
 }
 
 impl ChunkGenerationTasks {
-    pub fn poll(&mut self) -> Vec<(ChunkCoord, ChunkBlocks)> {
+    pub fn poll(&mut self) -> Vec<(SurfaceChunkCoord, ChunkBlocks)> {
         let mut completed = Vec::new();
 
         self.tasks.retain_mut(|task| {
@@ -35,7 +35,7 @@ impl ChunkGenerationTasks {
         completed
     }
 
-    pub fn add(&mut self, task: Task<(ChunkCoord, ChunkBlocks)>) {
+    pub fn add(&mut self, task: Task<(SurfaceChunkCoord, ChunkBlocks)>) {
         self.tasks.push(task);
     }
 }
@@ -63,8 +63,10 @@ pub fn spawn_generation_tasks(
 pub fn poll_generation_tasks(
     mut tasks: ResMut<ChunkGenerationTasks>,
     mut store: ResMut<ChunkBlocksStore>,
+    mut pending: ResMut<PendingChunkSpawns>,
 ) {
     for (coord, blocks) in tasks.poll() {
         store.insert(coord, blocks);
+        pending.generating.remove(&coord);
     }
 }

@@ -11,6 +11,7 @@ use crate::{
             Player, PlayerLight,
             health::Health,
             inventory::{INVENTORY_SIZE, Inventory},
+            planetary_position::PlanetaryPosition,
             sprite::{PlayerAnimation, PlayerState},
         },
         ui::hud::health::SpawnPlayerHearts,
@@ -43,6 +44,7 @@ fn spawn_player(
             ..default()
         },
         Transform::from_xyz(0.0, 0.0, 50.0),
+        PlanetaryPosition::new(Vec2::ZERO),
         Player,
         PlayerAnimation {
             previous_state: PlayerState::IdleDown,

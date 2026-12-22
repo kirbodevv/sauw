@@ -3,12 +3,13 @@ use crate::{
     game::{
         registry::biome_registry::BiomeId,
         world::{
-            ChunkCoord, chunk_positions,
+            SurfaceChunkCoord, chunk_positions,
             generator::{
                 chunk_data::climate::CellClimate,
                 mappers::{BiomeMapper, LayerMapper},
                 noise::WorldNoise,
             },
+            sphere::{WRAPPED_NOISE_RADIUS, wrapped_tile_direction},
             types::idx_2d,
         },
     },
@@ -26,7 +27,7 @@ pub struct ChunkData {
 }
 
 pub fn generate(
-    coord: ChunkCoord,
+    coord: SurfaceChunkCoord,
     noise: &WorldNoise,
     biome_mapper: &BiomeMapper,
     layer_mapper: &LayerMapper,
@@ -36,11 +37,11 @@ pub fn generate(
     let mut biome_map = [BiomeId(0); CHUNK_LAYER_VOLUME];
 
     for (x, y) in chunk_positions() {
-        let rx = coord.x as f64 * CHUNK_SIZE as f64 + x as f64;
-        let ry = coord.y as f64 * CHUNK_SIZE as f64 + y as f64;
-
-        let climate = climate::generate(noise, rx, ry);
-        let height = height::generate(noise, rx, ry);
+        let tile_x = i64::from(coord.x) * CHUNK_SIZE as i64 + x as i64;
+        let tile_y = i64::from(coord.y) * CHUNK_SIZE as i64 + y as i64;
+        let position = wrapped_tile_direction(tile_x, tile_y) * WRAPPED_NOISE_RADIUS;
+        let height = height::generate_surface(noise, position);
+        let climate = climate::generate_surface(noise, position, height);
         let layer = layer::generate(layer_mapper, height);
         let biome = biome::generate(biome_mapper, layer, climate);
 
