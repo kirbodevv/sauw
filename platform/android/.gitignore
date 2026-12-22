@@ -3,6 +3,7 @@
 build/
 
 app/src/main/jniLibs/
+app/bin
 
 # Local configuration file (sdk path, etc)
 local.properties
