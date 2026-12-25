@@ -1,9 +1,21 @@
 {
   "rules": [
     {
+      "biome": "snow",
+      "layer": "ocean",
+      "temperature": [0.0, 0.30],
+      "priority": 110
+    },
+    {
       "biome": "ocean",
       "layer": "ocean",
       "priority": 100
+    },
+    {
+      "biome": "snow",
+      "layer": "beach",
+      "temperature": [0.0, 0.30],
+      "priority": 40
     },
     {
       "biome": "beach",
@@ -12,10 +24,16 @@
     },
 
     {
+      "biome": "snow",
+      "layer": "land",
+      "temperature": [0.0, 0.30],
+      "priority": 40
+    },
+    {
       "biome": "desert",
       "layer": "land",
-      "temperature": [0.7, 1.0],
-      "humidity": [0.0, 0.3],
+      "temperature": [0.65, 1.0],
+      "humidity": [0.0, 0.45],
       "priority": 20
     },
 

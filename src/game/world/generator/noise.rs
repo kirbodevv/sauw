@@ -19,8 +19,15 @@ pub struct NoiseSettings {
     pub height_scale: f64,
     pub temperature_scale: f64,
     pub humidity_scale: f64,
+    pub continent_frequency: f64,
+    pub continent_strength: f64,
+    pub sea_level: f64,
     pub seed: WorldSeed,
 }
+
+pub const DEFAULT_CONTINENT_FREQUENCY: f64 = 1.2;
+pub const DEFAULT_CONTINENT_STRENGTH: f64 = 1.6;
+pub const DEFAULT_SEA_LEVEL: f64 = 0.4;
 
 impl WorldNoise {
     pub fn new(settings: NoiseSettings) -> Self {
@@ -50,6 +57,9 @@ pub fn init_noise(
         height_scale: map.height_scale,
         temperature_scale: map.temperature_scale,
         humidity_scale: map.humidity_scale,
+        continent_frequency: DEFAULT_CONTINENT_FREQUENCY,
+        continent_strength: DEFAULT_CONTINENT_STRENGTH,
+        sea_level: DEFAULT_SEA_LEVEL,
         seed: config.seed.clone(),
     };
 

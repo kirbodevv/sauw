@@ -5,18 +5,31 @@ use noise::NoiseFn;
 use crate::game::world::generator::noise::{WorldNoise, normalize};
 
 pub fn generate_surface(noise: &WorldNoise, position: Vec3) -> f64 {
-    let x = f64::from(position.x);
-    let y = f64::from(position.y);
-    let z = f64::from(position.z);
+    let direction = position.normalize();
+    let x = f64::from(direction.x);
+    let y = f64::from(direction.y);
+    let z = f64::from(direction.z);
+    let terrain_frequency = noise.settings.height_scale;
     let terrain = normalize(noise.terrain.get([
-        x * noise.settings.height_scale,
-        y * noise.settings.height_scale,
-        z * noise.settings.height_scale,
+        x * terrain_frequency,
+        y * terrain_frequency,
+        z * terrain_frequency,
     ]));
-    let continent = normalize(noise.continent.get([x * 0.0001, y * 0.0001, z * 0.0001]));
-    let continent_bias = (continent - 0.5) * 2.0;
+    let continent_frequency = noise.settings.continent_frequency;
+    let continent = normalize(noise.continent.get([
+        x * continent_frequency,
+        y * continent_frequency,
+        z * continent_frequency,
+    ]));
+    let continental_elevation = (continent - 0.5) * noise.settings.continent_strength;
+    let terrain_detail = (terrain - 0.5) * 0.25;
 
-    clamp(terrain + continent_bias * 0.35, 0.0, 1.0).powf(1.3)
+    clamp(
+        noise.settings.sea_level + continental_elevation + terrain_detail,
+        0.0,
+        1.0,
+    )
+    .powf(1.3)
 }
 
 #[cfg(test)]
@@ -29,11 +42,88 @@ mod tests {
     };
 
     #[test]
+    fn continent_distribution_is_not_collapsed_to_one_land_or_ocean_mass() {
+        let sample_step = i64::from(WRAPPED_MAP_TILES / 64);
+
+        for seed in [0, 1, 47, 73, 1337] {
+            let noise = WorldNoise::new(NoiseSettings {
+                height_scale: 8.0,
+                temperature_scale: 3.25,
+                humidity_scale: 0.65,
+                continent_frequency: 2.4,
+                continent_strength: 0.8,
+                sea_level: 0.52,
+                seed: WorldSeed(seed),
+            });
+            let mut land_samples = 0;
+            let mut ocean_samples = 0;
+            let mut total_samples = 0;
+            let mut matching_neighbors = 0;
+            let mut total_neighbors = 0;
+
+            for y in (0..i64::from(WRAPPED_MAP_TILES)).step_by(sample_step as usize) {
+                let mut land_row = Vec::with_capacity(64);
+                for x in (0..i64::from(WRAPPED_MAP_TILES)).step_by(sample_step as usize) {
+                    let position = wrapped_tile_direction(x, y) * WRAPPED_NOISE_RADIUS;
+                    let height = generate_surface(&noise, position);
+                    let is_land = height >= 0.45;
+                    land_samples += usize::from(is_land);
+                    ocean_samples += usize::from(height < 0.35);
+                    total_samples += 1;
+                    land_row.push(is_land);
+                }
+                for index in 0..land_row.len() {
+                    matching_neighbors +=
+                        usize::from(land_row[index] == land_row[(index + 1) % land_row.len()]);
+                    total_neighbors += 1;
+                }
+            }
+
+            let land_fraction = land_samples as f64 / total_samples as f64;
+            let ocean_fraction = ocean_samples as f64 / total_samples as f64;
+            let neighbor_agreement = matching_neighbors as f64 / total_neighbors as f64;
+            assert!(
+                (0.2..0.8).contains(&land_fraction),
+                "unexpected land fraction for seed {seed}: {land_fraction}"
+            );
+            assert!(
+                ocean_fraction > 0.10,
+                "oceans are too small for seed {seed}: {ocean_fraction}"
+            );
+            assert!(
+                neighbor_agreement > 0.65,
+                "continents are too fragmented for seed {seed}: {neighbor_agreement}"
+            );
+        }
+    }
+
+    #[test]
+    fn terrain_is_independent_of_world_radius() {
+        let noise = WorldNoise::new(NoiseSettings {
+            height_scale: 8.0,
+            temperature_scale: 3.25,
+            humidity_scale: 0.65,
+            continent_frequency: 2.4,
+            continent_strength: 0.8,
+            sea_level: 0.52,
+            seed: WorldSeed(47),
+        });
+        let direction = wrapped_tile_direction(24, 31);
+        let small_world = generate_surface(&noise, direction * 16.0);
+        let large_world = generate_surface(&noise, direction * 4096.0);
+
+        assert!((small_world - large_world).abs() < f64::EPSILON);
+    }
+
+    #[test]
     fn wrapped_terrain_is_deterministic_and_smooth_at_tile_scale() {
         let noise = WorldNoise::new(NoiseSettings {
-            height_scale: 0.01,
-            temperature_scale: 0.005,
-            humidity_scale: 0.001,
+            height_scale: 8.0,
+            temperature_scale: 3.25,
+            humidity_scale: 0.65,
+            continent_frequency: 2.4,
+            continent_strength: 0.8,
+            sea_level: 0.52,
             seed: WorldSeed(47),
         });
         let a = wrapped_tile_direction(24, 31) * WRAPPED_NOISE_RADIUS;

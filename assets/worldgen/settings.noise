@@ -1,5 +1,5 @@
 {
-  "height_scale": 0.01,
-  "temperature_scale": 0.005,
-  "humidity_scale": 0.001
+  "height_scale": 8.0,
+  "temperature_scale": 3.25,
+  "humidity_scale": 0.65
 }
