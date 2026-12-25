@@ -166,5 +166,10 @@ pub fn init_blocks(mut commands: Commands, atlas_assets: AtlasAssetsParam) {
         ..default()
     });
 
+    insert(BlockDefinition {
+        name: "snow",
+        ..default()
+    });
+
     commands.insert_resource(BlockRegistry { inner });
 }
