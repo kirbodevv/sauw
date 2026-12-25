@@ -3,15 +3,15 @@ use bevy::{
     prelude::*,
     reflect::TypePath,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[derive(Asset, TypePath, Debug, Deserialize)]
+#[derive(Asset, TypePath, Debug, Clone, Serialize, Deserialize)]
 pub struct BiomeMapperAsset {
     pub rules: Vec<BiomeMapperRulesAsset>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BiomeMapperRulesAsset {
     pub biome: String,
     pub layer: String,

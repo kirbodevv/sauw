@@ -1,5 +1,8 @@
 {
   "height_scale": 8.0,
   "temperature_scale": 3.25,
-  "humidity_scale": 0.65
+  "humidity_scale": 0.65,
+  "continent_frequency": 1.2,
+  "continent_strength": 1.6,
+  "sea_level": 0.4
 }

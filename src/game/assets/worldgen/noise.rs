@@ -3,14 +3,17 @@ use bevy::{
     prelude::*,
     reflect::TypePath,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[derive(Asset, TypePath, Debug, Deserialize)]
+#[derive(Asset, TypePath, Debug, Clone, Serialize, Deserialize)]
 pub struct NoiseSettingsAsset {
     pub height_scale: f64,
     pub temperature_scale: f64,
     pub humidity_scale: f64,
+    pub continent_frequency: f64,
+    pub continent_strength: f64,
+    pub sea_level: f64,
 }
 
 #[non_exhaustive]

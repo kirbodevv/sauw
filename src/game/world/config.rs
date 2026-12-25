@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct WorldSeed(pub u32);
 
 #[derive(Resource)]

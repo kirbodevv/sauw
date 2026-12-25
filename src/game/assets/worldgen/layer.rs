@@ -3,15 +3,15 @@ use bevy::{
     prelude::*,
     reflect::TypePath,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[derive(Asset, TypePath, Debug, Deserialize)]
+#[derive(Asset, TypePath, Debug, Clone, Serialize, Deserialize)]
 pub struct LayerMapperAsset {
     pub layers: Vec<LayerAsset>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LayerAsset {
     pub name: String,
     pub height: [f64; 2],

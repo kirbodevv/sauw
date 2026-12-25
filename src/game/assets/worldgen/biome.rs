@@ -3,17 +3,17 @@ use bevy::{
     prelude::*,
     reflect::TypePath,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[derive(Asset, TypePath, Debug, Deserialize)]
+#[derive(Asset, TypePath, Debug, Clone, Serialize, Deserialize)]
 pub struct BiomeAsset {
     pub id: String,
     pub surface: String,
     pub objects: Option<Vec<BiomeObjectAsset>>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BiomeObjectAsset {
     pub block: String,
     pub chance: f32,
