@@ -2,9 +2,7 @@ use bevy::prelude::{Vec2, Vec3};
 
 use crate::constants::{CHUNK_SIZE, TILE_SIZE};
 
-/// Local map chart dimensions. The chart is periodic, with its spherical
-/// parameterization handling longitude changes and latitude reflections.
-pub const WRAPPED_MAP_TILES: i32 = 256;
+pub const WRAPPED_MAP_TILES: i32 = CHUNK_SIZE as i32 * 64;
 pub const WRAPPED_MAP_CHUNKS: i32 = WRAPPED_MAP_TILES / CHUNK_SIZE as i32;
 pub const WRAPPED_MAP_WORLD: f32 = WRAPPED_MAP_TILES as f32 * TILE_SIZE;
 
