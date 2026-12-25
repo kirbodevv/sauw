@@ -64,7 +64,7 @@ pub fn spawn_chunk(
         spawn_ground(
             &mut commands,
             entity,
-            &chunk_coord,
+            chunk_coord,
             blocks,
             mirror_y,
             &registry,
@@ -85,6 +85,7 @@ pub fn spawn_chunk(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn spawn_ground(
     commands: &mut Commands,
     parent: Entity,
