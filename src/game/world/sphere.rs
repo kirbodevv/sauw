@@ -200,17 +200,27 @@ mod tests {
 
     #[test]
     fn tile_samples_repeat_on_both_map_axes() {
-        for (x, y) in [(0, 0), (17, 63), (128, 129), (255, 191)] {
+        let period = i64::from(WRAPPED_MAP_TILES);
+        let quarter = period / 4;
+        let half = period / 2;
+        for (x, y) in [
+            (0, 0),
+            (17, quarter - 1),
+            (half, half + 1),
+            (period - 1, 3 * quarter - 1),
+        ] {
             let direction = wrapped_tile_direction(x, y);
-            assert!(direction.distance(wrapped_tile_direction(x + 256, y)) < 1.0e-6);
-            assert!(direction.distance(wrapped_tile_direction(x, y + 256)) < 1.0e-6);
+            assert!(direction.distance(wrapped_tile_direction(x + period, y)) < 1.0e-6);
+            assert!(direction.distance(wrapped_tile_direction(x, y + period)) < 1.0e-6);
         }
     }
 
     #[test]
     fn tile_samples_are_continuous_across_a_pole() {
-        let before = wrapped_tile_direction(12, 63);
-        let after = wrapped_tile_direction(12 + i64::from(WRAPPED_MAP_TILES / 2), 64);
+        let quarter = i64::from(WRAPPED_MAP_TILES / 4);
+        let half = i64::from(WRAPPED_MAP_TILES / 2);
+        let before = wrapped_tile_direction(12, quarter - 1);
+        let after = wrapped_tile_direction(12 + half, quarter);
         assert!(before.distance(after) < 1.0e-5);
     }
 }

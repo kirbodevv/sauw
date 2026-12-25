@@ -81,6 +81,7 @@ fn mix_seed(mut value: u64) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::object_seed;
+    use crate::game::world::sphere::{WRAPPED_MAP_TILES, equivalent_surface_tiles};
 
     #[test]
     fn object_seed_is_stable_for_same_world_and_tile() {
@@ -100,7 +101,12 @@ mod tests {
 
     #[test]
     fn object_seed_matches_for_equivalent_pole_chart_tiles() {
-        assert_eq!(object_seed(1, 0, 0), object_seed(1, 128, 127));
-        assert_eq!(object_seed(1, 5, 250), object_seed(1, 133, 133));
+        for (x, y) in [(0, 0), (5, WRAPPED_MAP_TILES - 6)] {
+            let [canonical, alias] = equivalent_surface_tiles(x, y);
+            assert_eq!(
+                object_seed(1, canonical.0, canonical.1),
+                object_seed(1, alias.0, alias.1)
+            );
+        }
     }
 }

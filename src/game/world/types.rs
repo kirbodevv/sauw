@@ -117,43 +117,51 @@ impl SurfaceChunkCoord {
 #[cfg(test)]
 mod tests {
     use super::{ChunkCoord, SurfaceChunkCoord};
-    use crate::game::world::sphere::WRAPPED_MAP_CHUNKS;
+    use crate::{constants::CHUNK_SIZE, game::world::sphere::WRAPPED_MAP_CHUNKS};
 
     #[test]
     fn chart_alias_chunks_share_one_surface_chunk() {
         let canonical = SurfaceChunkCoord { x: 0, y: 0 };
+        let half = WRAPPED_MAP_CHUNKS / 2;
         assert_eq!(
             SurfaceChunkCoord::from_chart_chunk(ChunkCoord { x: 0, y: 0 }),
             (canonical, false)
         );
         assert_eq!(
-            SurfaceChunkCoord::from_chart_chunk(ChunkCoord { x: 8, y: 7 }),
+            SurfaceChunkCoord::from_chart_chunk(ChunkCoord {
+                x: half,
+                y: half - 1,
+            }),
             (canonical, true)
         );
 
-        let south_pole_alias = SurfaceChunkCoord { x: 0, y: 15 };
+        let south_pole_alias = SurfaceChunkCoord {
+            x: 0,
+            y: WRAPPED_MAP_CHUNKS - 1,
+        };
         assert_eq!(
-            SurfaceChunkCoord::from_chart_chunk(ChunkCoord { x: 8, y: 8 }),
+            SurfaceChunkCoord::from_chart_chunk(ChunkCoord { x: half, y: half }),
             (south_pole_alias, true)
         );
     }
 
     #[test]
     fn block_coordinates_wrap_to_canonical_chunks_for_negative_positions() {
-        assert_eq!(ChunkCoord::from_world_block_pos(16, 0).x, 1);
+        assert_eq!(ChunkCoord::from_world_block_pos(CHUNK_SIZE as i32, 0).x, 1);
         assert_eq!(
             ChunkCoord::from_world_block_pos(-1, 0).x,
             WRAPPED_MAP_CHUNKS - 1
         );
         assert_eq!(
-            ChunkCoord::from_world_block_pos(-16, -16),
+            ChunkCoord::from_world_block_pos(-(CHUNK_SIZE as i32), -(CHUNK_SIZE as i32)),
             ChunkCoord {
                 x: WRAPPED_MAP_CHUNKS - 1,
                 y: WRAPPED_MAP_CHUNKS - 1
             }
         );
+        let map_period_blocks = WRAPPED_MAP_CHUNKS * CHUNK_SIZE as i32;
         assert_eq!(
-            ChunkCoord::from_world_block_pos(256, 256),
+            ChunkCoord::from_world_block_pos(map_period_blocks, map_period_blocks),
             ChunkCoord::from_world_block_pos(0, 0)
         );
     }

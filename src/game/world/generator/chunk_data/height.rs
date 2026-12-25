@@ -133,9 +133,10 @@ mod tests {
         let height_a = generate_surface(&noise, a);
 
         let height_repeated = generate_surface(&noise, repeated);
-        let before_north_pole = wrapped_tile_direction(12, 63) * WRAPPED_NOISE_RADIUS;
-        let after_north_pole = wrapped_tile_direction(12 + i64::from(WRAPPED_MAP_TILES / 2), 64)
-            * WRAPPED_NOISE_RADIUS;
+        let quarter = i64::from(WRAPPED_MAP_TILES / 4);
+        let half = i64::from(WRAPPED_MAP_TILES / 2);
+        let before_north_pole = wrapped_tile_direction(12, quarter - 1) * WRAPPED_NOISE_RADIUS;
+        let after_north_pole = wrapped_tile_direction(12 + half, quarter) * WRAPPED_NOISE_RADIUS;
         let height_before_pole = generate_surface(&noise, before_north_pole);
         let height_after_pole = generate_surface(&noise, after_north_pole);
 

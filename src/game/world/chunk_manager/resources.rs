@@ -124,6 +124,7 @@ mod tests {
         registry::block_registry::BlockId,
         world::{
             ChunkCoord, SurfaceChunkCoord,
+            sphere::WRAPPED_MAP_CHUNKS,
             types::{ChunkBlocks, idx_2d},
         },
     };
@@ -131,7 +132,10 @@ mod tests {
     #[test]
     fn block_edits_are_stored_once_and_visible_in_both_chart_views() {
         let canonical_chart = ChunkCoord { x: 0, y: 0 };
-        let alias_chart = ChunkCoord { x: 8, y: 7 };
+        let alias_chart = ChunkCoord {
+            x: WRAPPED_MAP_CHUNKS / 2,
+            y: WRAPPED_MAP_CHUNKS / 2 - 1,
+        };
         let surface_chunk = SurfaceChunkCoord { x: 0, y: 0 };
         let mut store = ChunkBlocksStore::default();
         store.insert(surface_chunk, ChunkBlocks::default());
