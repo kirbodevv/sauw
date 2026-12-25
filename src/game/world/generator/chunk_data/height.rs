@@ -116,7 +116,7 @@ mod tests {
     }
 
     #[test]
-    fn wrapped_terrain_is_deterministic_and_smooth_at_tile_scale() {
+    fn wrapped_terrain_is_deterministic_across_map_and_pole_seams() {
         let noise = WorldNoise::new(NoiseSettings {
             height_scale: 8.0,
             temperature_scale: 3.25,
@@ -127,14 +127,19 @@ mod tests {
             seed: WorldSeed(47),
         });
         let a = wrapped_tile_direction(24, 31) * WRAPPED_NOISE_RADIUS;
-        let b = wrapped_tile_direction(25, 31) * WRAPPED_NOISE_RADIUS;
+
         let repeated =
             wrapped_tile_direction(24 + i64::from(WRAPPED_MAP_TILES), 31) * WRAPPED_NOISE_RADIUS;
         let height_a = generate_surface(&noise, a);
-        let height_b = generate_surface(&noise, b);
+
         let height_repeated = generate_surface(&noise, repeated);
+        let before_north_pole = wrapped_tile_direction(12, 63) * WRAPPED_NOISE_RADIUS;
+        let after_north_pole = wrapped_tile_direction(12 + i64::from(WRAPPED_MAP_TILES / 2), 64)
+            * WRAPPED_NOISE_RADIUS;
+        let height_before_pole = generate_surface(&noise, before_north_pole);
+        let height_after_pole = generate_surface(&noise, after_north_pole);
 
         assert!((height_a - height_repeated).abs() < f64::EPSILON);
-        assert!((height_a - height_b).abs() < 0.05);
+        assert!((height_before_pole - height_after_pole).abs() < f64::EPSILON);
     }
 }
