@@ -9,7 +9,6 @@ use crate::{
         world::{
             Chunk, ChunkCoord,
             chunk_manager::{ChunkBlocksStore, DirtyChunks},
-            idx_2d,
             render::{BlockEntity, ChunkMesh, chunk_mesh::build_ground_mesh, chunk_spawner},
         },
     },
@@ -30,25 +29,10 @@ pub fn set_block(
     mut dirty: ResMut<DirtyChunks>,
 ) {
     for event in reader.read() {
-        let chunk_coord = ChunkCoord::from_world_block_pos(event.x, event.y);
-
-        let Some(blocks) = blocks_store.get_mut(&chunk_coord) else {
-            continue;
-        };
-
-        let idx = idx_2d(event.x as usize, event.y as usize);
-
+        let changed_chunks = blocks_store.set_block(event.x, event.y, event.layer, event.id);
         match event.layer as usize {
-            GROUND_LAYER => {
-                blocks.ground[idx] = event.id;
-                dirty.ground.insert(chunk_coord);
-            }
-
-            OBJECT_LAYER => {
-                blocks.objects[idx] = event.id;
-                dirty.objects.insert(chunk_coord);
-            }
-
+            GROUND_LAYER => dirty.ground.extend(changed_chunks),
+            OBJECT_LAYER => dirty.objects.extend(changed_chunks),
             _ => {}
         }
     }
@@ -77,7 +61,7 @@ pub fn sync_objects(
             }
         }
 
-        let Some(chunk_blocks) = blocks_store.get(&chunk_coord) else {
+        let Some((chunk_blocks, mirror_y)) = blocks_store.chart_source(chunk_coord) else {
             continue;
         };
 
@@ -85,6 +69,7 @@ pub fn sync_objects(
             &mut commands,
             chunk_entity,
             chunk_blocks,
+            mirror_y,
             &registry,
             &atlas_assets,
             chunk_coord,
@@ -101,7 +86,7 @@ pub fn rebuild_ground_mesh(
     mut query: Query<(&ChunkMesh, &mut Mesh2d)>,
 ) {
     for chunk_coord in dirty.ground.drain() {
-        let Some(blocks) = blocks_store.get(&chunk_coord) else {
+        let Some((blocks, mirror_y)) = blocks_store.chart_source(chunk_coord) else {
             continue;
         };
 
@@ -110,7 +95,8 @@ pub fn rebuild_ground_mesh(
                 continue;
             }
 
-            let new_mesh = build_ground_mesh(blocks, &registry, atlas_assets.block_atlas());
+            let new_mesh =
+                build_ground_mesh(blocks, mirror_y, &registry, atlas_assets.block_atlas());
 
             mesh2d.0 = render.add_mesh(new_mesh);
 

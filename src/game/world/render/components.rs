@@ -23,8 +23,8 @@ impl BlockPos {
 
     pub fn from_world_block_pos(x: i32, y: i32, layer: u8) -> Self {
         Self::new(
-            (x % CHUNK_SIZE as i32) as u8,
-            (y % CHUNK_SIZE as i32) as u8,
+            x.rem_euclid(CHUNK_SIZE as i32) as u8,
+            y.rem_euclid(CHUNK_SIZE as i32) as u8,
             layer,
         )
     }

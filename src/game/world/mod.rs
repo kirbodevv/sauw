@@ -6,6 +6,7 @@ pub mod config;
 pub mod generator;
 pub mod physics;
 pub mod render;
+pub mod sphere;
 pub mod time;
 pub mod types;
 

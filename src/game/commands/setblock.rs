@@ -9,7 +9,7 @@ use crate::game::{registry::block_registry::BlockRegistry, world::render::chunk_
 pub struct SetBlockCommand {
     pub x: i32,
     pub y: i32,
-    pub layer: i32,
+    pub layer: u8,
     pub block: String,
 }
 
@@ -24,11 +24,6 @@ pub fn setblock(
             return;
         };
 
-        writer.write(SetBlock {
-            x: x as i32,
-            y: y as i32,
-            layer: layer as u8,
-            id,
-        });
+        writer.write(SetBlock { x, y, layer, id });
     }
 }

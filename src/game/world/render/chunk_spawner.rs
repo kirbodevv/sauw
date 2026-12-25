@@ -6,14 +6,14 @@ use bevy_firefly::{
 use bevy_rapier2d::dynamics::RigidBody;
 
 use crate::{
-    constants::{OBJECT_LAYER, TILE_SIZE},
+    constants::{CHUNK_SIZE, OBJECT_LAYER, TILE_SIZE},
     game::{
         GameState,
         assets::resource::AtlasAssetsParam,
         registry::block_registry::{BlockDefinition, BlockRegistry},
         world::{
             Chunk, ChunkCoord,
-            chunk_manager::ChunkManager,
+            chunk_manager::{ChunkBlocksStore, ChunkManager},
             chunk_positions,
             render::{
                 ChunkMesh, YSort,
@@ -30,7 +30,6 @@ use crate::{
 #[derive(Message)]
 pub struct SpawnChunk {
     pub chunk_coord: ChunkCoord,
-    pub blocks: ChunkBlocks,
 }
 
 #[derive(Message)]
@@ -44,13 +43,13 @@ pub fn spawn_chunk(
     mut reader: MessageReader<SpawnChunk>,
     mut render_param: RenderParam,
     atlas_assets: AtlasAssetsParam,
+    blocks_store: Res<ChunkBlocksStore>,
     mut manager: ResMut<ChunkManager>,
 ) {
-    for SpawnChunk {
-        chunk_coord,
-        blocks,
-    } in reader.read()
-    {
+    for SpawnChunk { chunk_coord } in reader.read() {
+        let Some((blocks, mirror_y)) = blocks_store.chart_source(*chunk_coord) else {
+            continue;
+        };
         let pos = chunk_coord.to_world_pos();
 
         let entity = commands
@@ -65,8 +64,9 @@ pub fn spawn_chunk(
         spawn_ground(
             &mut commands,
             entity,
-            &chunk_coord,
+            chunk_coord,
             blocks,
+            mirror_y,
             &registry,
             &atlas_assets,
             &mut render_param,
@@ -75,6 +75,7 @@ pub fn spawn_chunk(
             &mut commands,
             entity,
             blocks,
+            mirror_y,
             &registry,
             &atlas_assets,
             *chunk_coord,
@@ -84,16 +85,18 @@ pub fn spawn_chunk(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn spawn_ground(
     commands: &mut Commands,
     parent: Entity,
     chunk_coord: &ChunkCoord,
     blocks: &ChunkBlocks,
+    mirror_y: bool,
     registry: &BlockRegistry,
     atlas_assets: &AtlasAssetsParam,
     render_param: &mut RenderParam,
 ) {
-    let ground_mesh = build_ground_mesh(blocks, registry, atlas_assets.block_atlas());
+    let ground_mesh = build_ground_mesh(blocks, mirror_y, registry, atlas_assets.block_atlas());
 
     commands.entity(parent).with_child((
         ChunkMesh {
@@ -109,13 +112,15 @@ pub fn spawn_objects(
     commands: &mut Commands,
     parent: Entity,
     blocks: &ChunkBlocks,
+    mirror_y: bool,
     registry: &BlockRegistry,
     atlas_assets: &AtlasAssetsParam,
     chunk_coord: ChunkCoord,
 ) {
     commands.entity(parent).with_children(|parent| {
         for (x, y) in chunk_positions() {
-            let block = blocks.objects[idx_2d(x, y)];
+            let source_y = if mirror_y { CHUNK_SIZE - 1 - y } else { y };
+            let block = blocks.objects[idx_2d(x, source_y)];
 
             if block.is_air() {
                 continue;

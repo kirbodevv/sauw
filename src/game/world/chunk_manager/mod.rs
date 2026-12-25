@@ -22,8 +22,10 @@ impl Plugin for ChunkManagerPlugin {
                     required::compute_required_chunks,
                     loading::spawn_required_chunks,
                     loading::despawn_unrequired_chunks,
+                    required::reposition_wrapped_chunks,
                 )
                     .chain()
+                    .after(crate::game::world::camera::follow::camera_follow)
                     .run_if(in_state(GameState::Gaming)),
             );
     }
